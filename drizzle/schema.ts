@@ -6,12 +6,7 @@ import { int, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-or
  * Columns use camelCase to match both database fields and generated types.
  */
 export const users = mysqlTable("users", {
-  /**
-   * Surrogate primary key. Auto-incremented numeric value managed by the database.
-   * Use this for relations between tables.
-   */
   id: int("id").autoincrement().primaryKey(),
-  /** Manus OAuth identifier (openId) returned from the OAuth callback. Unique per user. */
   openId: varchar("openId", { length: 64 }).notNull().unique(),
   name: text("name"),
   email: varchar("email", { length: 320 }),
@@ -22,7 +17,36 @@ export const users = mysqlTable("users", {
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
 });
 
+export const reports = mysqlTable("reports", {
+  id: varchar("id", { length: 32 }).primaryKey(),
+  type: mysqlEnum("type", ["Overflowing dustbin", "Damaged dustbin", "Missing dustbin", "Garbage scattered", "Cleaning required"]).notNull(),
+  location: varchar("location", { length: 160 }).notNull(),
+  description: text("description").notNull(),
+  status: mysqlEnum("status", ["Submitted", "Under Review", "Cleaning in Progress", "Resolved"]).default("Submitted").notNull(),
+  binId: varchar("binId", { length: 32 }),
+  assignee: varchar("assignee", { length: 120 }),
+  photoUrl: text("photoUrl"),
+  reporterName: varchar("reporterName", { length: 120 }),
+  points: int("points").default(0).notNull(),
+  submittedAt: timestamp("submittedAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export const dustbins = mysqlTable("dustbins", {
+  id: varchar("id", { length: 32 }).primaryKey(),
+  location: varchar("location", { length: 160 }).notNull(),
+  status: mysqlEnum("status", ["Available", "Needs attention", "In service"]).default("Available").notNull(),
+  wasteType: varchar("wasteType", { length: 120 }).notNull(),
+  fillLevel: int("fillLevel").default(0).notNull(),
+  lastServiced: varchar("lastServiced", { length: 80 }),
+  qrToken: varchar("qrToken", { length: 120 }).unique(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
-
-// TODO: Add your tables here
+export type Report = typeof reports.$inferSelect;
+export type InsertReport = typeof reports.$inferInsert;
+export type Dustbin = typeof dustbins.$inferSelect;
+export type InsertDustbin = typeof dustbins.$inferInsert;

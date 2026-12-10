@@ -1,0 +1,1 @@
+{"routes":[{"path":"/","title":"Dashboard"},{"path":"/report","title":"Report a problem"},{"path":"/track","title":"Track reports"},{"path":"/locations","title":"Dustbin locations"},{"path":"/guide","title":"Waste segregation guide"},{"path":"/eco-points","title":"Eco Points"},{"path":"/admin","title":"Admin dashboard"},{"path":"/login","title":"Login / registration"}]}
